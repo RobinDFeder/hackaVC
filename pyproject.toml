@@ -14,7 +14,9 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    "slack-sdk>=3.27",
+]
 
 [project.scripts]
 hackavc = "hackavc.cli:main"

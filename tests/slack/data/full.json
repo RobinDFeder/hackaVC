@@ -1,0 +1,42 @@
+{
+  "text": "🔴 Critical: Deal at risk — Churn risk rose overnight.",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🔴 Deal at risk",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Churn risk rose overnight."
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Company*\nAcme &lt;&amp;&gt; Co"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Score*\n32"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "risk model v2  •  <http://localhost:3000/deals/d1|Open dashboard>  •  <!date^1781524800^{date_short_pretty} {time}|Jun 15, 2026 at 12:00 UTC>"
+        }
+      ]
+    }
+  ]
+}
