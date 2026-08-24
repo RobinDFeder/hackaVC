@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install sync fmt lint typecheck test cov check run clean lock upgrade
+.PHONY: help install sync fmt lint typecheck test cov check run clean lock upgrade up down logs psql serve
 
 help:  ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -35,6 +35,21 @@ check: lint typecheck test  ## Run everything CI runs
 
 run:  ## Run the CLI (e.g. make run ARGS="Ada")
 	uv run hackavc $(ARGS)
+
+serve:  ## Run the API on the host (needs a reachable Postgres)
+	uv run uvicorn hackavc.api:app --reload --port 8000
+
+up:  ## Start Postgres + the API in the background
+	docker compose up --build -d
+
+down:  ## Stop the stack (add ARGS=-v to drop the database volume)
+	docker compose down $(ARGS)
+
+logs:  ## Follow the stack logs
+	docker compose logs -f
+
+psql:  ## Open a psql shell against the Compose database
+	docker compose exec db psql -U hackavc -d hackavc
 
 clean:  ## Remove build and cache artifacts
 	rm -rf dist build .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov

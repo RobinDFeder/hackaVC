@@ -14,7 +14,13 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    "asyncpg>=0.29",
+    "fastapi>=0.115",
+    "pydantic-settings>=2.4",
+    "sqlalchemy[asyncio]>=2.0",
+    "uvicorn[standard]>=0.30",
+]
 
 [project.scripts]
 hackavc = "hackavc.cli:main"
@@ -31,6 +37,8 @@ build-backend = "uv_build"
 # `uv sync`, never shipped to consumers of the package.
 [dependency-groups]
 dev = [
+    "aiosqlite>=0.20",
+    "httpx2>=2.12.0",
     "mypy>=1.11",
     "pytest>=8.0",
     "pytest-cov>=5.0",

@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hackavc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hackavc}
+      POSTGRES_DB: ${POSTGRES_DB:-hackavc}
+    ports:
+      # Exposed so you can psql / point a local (non-Compose) run at it.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hackavc} -d ${POSTGRES_DB:-hackavc}"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      # "db" is the Compose service name — the API resolves it over the
+      # project network, so nothing depends on the host port mapping.
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-hackavc}:${POSTGRES_PASSWORD:-hackavc}@db:5432/${POSTGRES_DB:-hackavc}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SQL_ECHO: ${SQL_ECHO:-false}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  postgres-data:
