@@ -19,6 +19,32 @@ uv run hackavc Ada   # -> Hello, Ada!
 `uv run` resolves the environment before each command, so you never have to
 activate the venv manually. If you prefer to: `source .venv/bin/activate`.
 
+## Running the stack
+
+Postgres and the API both run under Compose:
+
+```bash
+cp .env.example .env    # optional — defaults work as-is
+docker compose up --build
+```
+
+- API: <http://localhost:8000> (docs at `/docs`)
+- Health check: <http://localhost:8000/health> — reports `database: up` once
+  the API has connected to Postgres
+- Postgres: `localhost:5432`, database/user/password all `hackavc`
+
+The API waits for Postgres to accept connections, then creates any missing
+tables at startup. Data lives in the `postgres-data` volume and survives
+`docker compose down`; add `-v` to wipe it.
+
+Quick smoke test once the stack is up:
+
+```bash
+curl localhost:8000/health
+curl -X POST localhost:8000/items -H 'content-type: application/json' -d '{"name":"Acme"}'
+curl localhost:8000/items
+```
+
 ## Common tasks
 
 | Command          | What it does                                |
@@ -31,6 +57,11 @@ activate the venv manually. If you prefer to: `source .venv/bin/activate`.
 | `make cov`       | Tests with a coverage report                |
 | `make check`     | Everything CI runs                          |
 | `make run ARGS=` | Run the CLI, e.g. `make run ARGS="Ada"`     |
+| `make up`        | Start Postgres + API under Compose          |
+| `make down`      | Stop the stack (`ARGS=-v` also drops data)  |
+| `make logs`      | Follow the stack logs                       |
+| `make psql`      | psql shell against the Compose database     |
+| `make serve`     | Run the API on the host with reload         |
 
 Run `make` with no arguments to list targets.
 
@@ -52,10 +83,17 @@ install the same thing. Never edit it by hand.
 src/hackavc/
   __init__.py     public API and __version__
   __main__.py     enables `python -m hackavc`
+  api.py          FastAPI app factory, routes, startup/shutdown
+  db.py           engine, session factory, readiness probe, create_all
+  models.py       SQLAlchemy ORM models
+  schemas.py      Pydantic request/response models
+  settings.py     env-driven configuration
   cli.py          argparse entry point (installed as `hackavc`)
   core.py         the actual logic — keep it importable and testable
   py.typed        PEP 561 marker: ship type hints to consumers
 tests/            pytest suite, mirrors the src layout
+Dockerfile        multi-stage uv build for the API image
+docker-compose.yml  Postgres + API for local development
 ```
 
 The `src/` layout means tests import the *installed* package, not stray files
