@@ -1,0 +1,12 @@
+{
+  "text": "🔵 Info: just a note",
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "🔵 just a note"
+      }
+    }
+  ]
+}

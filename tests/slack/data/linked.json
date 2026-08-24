@@ -1,0 +1,33 @@
+{
+  "text": "🟢 Success: Screen complete — Two companies matched.",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🟢 Screen complete",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Two companies matched."
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Acme*\n<http://localhost:3000/deals/a|score 91>"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Globex*\n<http://localhost:3000/deals/b|score 88>"
+        }
+      ]
+    }
+  ]
+}
